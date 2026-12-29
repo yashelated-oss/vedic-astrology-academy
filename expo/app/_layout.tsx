@@ -1,11 +1,17 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { Mukta_400Regular } from "@expo-google-fonts/mukta/400Regular";
+import { Mukta_600SemiBold } from "@expo-google-fonts/mukta/600SemiBold";
+import { Mukta_700Bold } from "@expo-google-fonts/mukta/700Bold";
+import { YatraOne_400Regular } from "@expo-google-fonts/yatra-one/400Regular";
+import { Asset } from "expo-asset";
 import Constants from "expo-constants";
+import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -17,6 +23,9 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { pictures } from "../lib/art";
+import { ReminderSync } from "../lib/reminders";
+import { useProgressReady } from "../lib/store";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -57,11 +66,23 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const progressReady = useProgressReady();
+  const [fontsReady, fontError] = useFonts({ Mukta_400Regular, Mukta_600SemiBold, Mukta_700Bold, YatraOne_400Regular });
+
+  useEffect(() => {
+    // Pictures are ready before the first screen that shows them.
+    Asset.loadAsync(Object.values(pictures) as number[]).catch(() => {});
+  }, []);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
     colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+  }, []);
+
+  useEffect(() => {
+    // Pictures are ready before the first screen that shows them.
+    Asset.loadAsync(Object.values(pictures) as number[]).catch(() => {});
   }, []);
 
   useLayoutEffect(() => {
@@ -71,7 +92,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !progressReady || (!fontsReady && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -84,6 +105,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
+                <ReminderSync />
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <Stack

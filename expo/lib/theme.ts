@@ -11,38 +11,40 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
+// Idea: a janam patri, the birth chart written in kumkum red on turmeric paper and tied with red thread.
+// Type: Yatra One and Mukta. Motion: things are stamped, like a printing block.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    background: "#f8b82c",
+    foreground: "#3a0a14",
+    card: "#fffdf7",
+    cardForeground: "#3a0a14",
+    primary: "#a8102b",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#eba823",
+    secondaryForeground: "#3a0a14",
+    muted: "#eba823",
+    mutedForeground: "#6b2a1a",
+    destructive: "#8e0f22",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#d99a1c",
+    input: "#fffdf7",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#24090f",
+    foreground: "#ffe9b8",
+    card: "#3d151e",
+    cardForeground: "#ffe9b8",
+    primary: "#f8b82c",
+    primaryForeground: "#3a0a14",
+    secondary: "#3f1820",
+    secondaryForeground: "#ffe9b8",
+    muted: "#3f1820",
+    mutedForeground: "#d9a98a",
+    destructive: "#ff8a7a",
+    destructiveForeground: "#3a0a14",
+    border: "#532630",
+    input: "#3d151e",
   },
 } as const;
 
@@ -88,3 +90,14 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// Tones only this app needs: block edges, the "right answer" teal, the thread.
+const tones = {
+  light: { cardEdge: "#c98a12", primaryEdge: "#6e0619", teal: "#0a5a50", tealEdge: "#053a33", onTeal: "#ffffff", ink: "#3a0a14", inkEdge: "#1c0308", onInk: "#ffd98a", strand: "#f8b82c" },
+  dark: { cardEdge: "#140307", primaryEdge: "#b0780d", teal: "#4cc0a6", tealEdge: "#23806c", onTeal: "#0c2a24", ink: "#ffe9b8", inkEdge: "#c9a765", onInk: "#3a0a14", strand: "#24090f" },
+} as const;
+export function useTones() {
+  return tones[useAppColorScheme()];
+}
+
+export const fonts = { display: "YatraOne_400Regular", body: "Mukta_400Regular", semi: "Mukta_600SemiBold", bold: "Mukta_700Bold" } as const;

@@ -1,0 +1,27 @@
+import type { ImageSourcePropType } from "react-native";
+
+export const pictures: Record<string, ImageSourcePropType> = {
+  gaju: require("../assets/gaju-lamp.png"),
+  joy: require("../assets/gaju-joy.png"),
+  surya: require("../assets/graha/surya.png"),
+  chandra: require("../assets/graha/chandra.png"),
+  mangala: require("../assets/graha/mangala.png"),
+  budha: require("../assets/graha/budha.png"),
+  guru: require("../assets/graha/guru.png"),
+  shukra: require("../assets/graha/shukra.png"),
+  shani: require("../assets/graha/shani.png"),
+  rahu: require("../assets/graha/rahu.png"),
+  ketu: require("../assets/graha/ketu.png"),
+  mesha: require("../assets/rashi/mesha.png"),
+  vrishabha: require("../assets/rashi/vrishabha.png"),
+  mithuna: require("../assets/rashi/mithuna.png"),
+  karka: require("../assets/rashi/karka.png"),
+  simha: require("../assets/rashi/simha.png"),
+  kanya: require("../assets/rashi/kanya.png"),
+  tula: require("../assets/rashi/tula.png"),
+  vrishchika: require("../assets/rashi/vrishchika.png"),
+  dhanu: require("../assets/rashi/dhanu.png"),
+  makara: require("../assets/rashi/makara.png"),
+  kumbha: require("../assets/rashi/kumbha.png"),
+  meena: require("../assets/rashi/meena.png"),
+};
