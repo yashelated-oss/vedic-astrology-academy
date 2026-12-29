@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { drill, lessons, seeded, type Step } from "./content/course";
+import { chapters, drill, lessons, seeded, type Step } from "./content/course";
 import { advance, empty, finishLesson, finishRevision, houseFill, isOpen, startSession, streak } from "./progress";
 
 const day = (n: number) => new Date(2026, 11, n, 12);
@@ -26,7 +26,6 @@ test("lessons open one after another and light the houses", () => {
   expect(isOpen(p, "1b")).toBe(true);
   expect(p.mistakes).toEqual(["1a#2"]);
   p = finishLesson(p, "1b", [], day(29));
-  expect(houseFill(p)[0]).toBe(1);
   expect(p.days["2026-12-29"]).toBe(25);
 });
 
@@ -42,5 +41,16 @@ test("every question has distinct options, so only one is right", () => {
     expect(new Set(list).size).toBe(list.length);
     if (s.t === "choice" || s.t === "pics") expect(list.length).toBe(4);
   }
-  expect(lessons.length).toBe(24);
+  expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
+});
+
+test("a house lights only when every lesson of its chapter is done", () => {
+  const first = chapters[0].lessons;
+  expect(first.length).toBeGreaterThan(2);
+  let p = empty;
+  for (const l of first.slice(0, -1)) p = finishLesson(p, l.id, [], day(29));
+  expect(houseFill(p)[0]).toBeLessThan(1);
+  p = finishLesson(p, first[first.length - 1].id, [], day(29));
+  expect(houseFill(p)[0]).toBe(1);
+  expect(chapters.length).toBe(12);
 });
