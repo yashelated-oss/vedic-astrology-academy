@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Jyoti: Learn Step by Step",
+        "subtitle": "Daily lessons, guide and revis",
+        "description": "Jyoti turns learning into a simple path you can follow one lesson at a time.\n\nOpen the app and your next step is waiting on the path. Finish a lesson, tap Done, and move on at your own pace.\n\nWhen you want to look back, the Revise tab brings earlier material together so it stays fresh. The Guide tab gives you background and context, and the About pages offer more detail on the topics you meet along the way.\n\nPrefer a little encouragement? Turn on an evening nudge and get a gentle reminder to keep going. Your progress is saved on your device, and the You tab shows how far you have come. If you want a fresh start, you can clear your progress at any time.\n\nStart with one lesson today and let the path lead you forward.",
+        "keywords": [
+          "revision",
+          "study",
+          "path",
+          "course",
+          "reminder",
+          "progress",
+          "practice",
+          "tutorial",
+          "education",
+          "habit"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Jyoti: Learn Step by Step",
+        "shortDescription": "Follow a lesson path, revise what you learn and build a steady daily habit.",
+        "fullDescription": "Jyoti is a learning app built around a simple path. Each lesson is one clear step, so you always know what to do next.\n\nOpen the home tab to see your path and continue where you left off. When you finish a lesson, tap Done and head back to the path to pick up the next one.\n\nThe revise tab helps you review earlier material so it sticks. A separate guide tab offers background and context, and detail pages explain individual topics in more depth.\n\nIf you like a routine, you can switch on an evening reminder. This gentle nudge helps you keep a steady study habit without pressure.\n\nYour progress is stored on your device and the You tab lets you see how far you have come. Whenever you want to begin again, you can clear your progress with one tap.\n\nThe interface is clean and smooth, with thoughtful typography, subtle haptic feedback and soft gradients that keep attention on the lesson.\n\nDownload it, complete a first lesson today, and build your knowledge one step at a time."
+      }
+    }
+  }
+}
