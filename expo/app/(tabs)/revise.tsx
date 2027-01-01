@@ -3,6 +3,7 @@ import { ScrollView, View } from "react-native";
 
 import { Block, BlockButton } from "@/components/Block";
 import { Picture } from "@/components/Picture";
+import { Ground } from "@/components/Sky";
 import { T } from "@/components/T";
 import { useTabPadding } from "@/lib/screen";
 import { useProgress } from "@/lib/store";
@@ -19,7 +20,8 @@ export default function ReviseScreen() {
   const padding = useTabPadding();
   const count = useProgress().mistakes.length;
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ ...padding, paddingHorizontal: space.margin }}>
+    <Ground>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ ...padding, paddingHorizontal: space.margin }}>
       <T kind="hero" accessibilityRole="header">
         Revise
       </T>
@@ -53,5 +55,6 @@ export default function ReviseScreen() {
         ))}
       </View>
     </ScrollView>
+    </Ground>
   );
 }

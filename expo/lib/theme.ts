@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
-import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
+import { type ColorValue, DynamicColorIOS, Platform, StyleSheet, type ViewStyle } from "react-native";
 
 export { innerRadius, radius } from "./radius";
 
@@ -93,11 +93,17 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
 
 // Tones only this app needs: block edges, the "right answer" teal, the thread.
 const tones = {
-  light: { cardEdge: "#c98a12", primaryEdge: "#6e0619", teal: "#0a5a50", tealEdge: "#053a33", onTeal: "#ffffff", ink: "#3a0a14", inkEdge: "#1c0308", onInk: "#ffd98a", strand: "#f8b82c" },
-  dark: { cardEdge: "#140307", primaryEdge: "#b0780d", teal: "#4cc0a6", tealEdge: "#23806c", onTeal: "#0c2a24", ink: "#ffe9b8", inkEdge: "#c9a765", onInk: "#3a0a14", strand: "#24090f" },
+  light: { cardEdge: "#c98a12", primaryEdge: "#6e0619", teal: "#0a5a50", tealEdge: "#053a33", onTeal: "#ffffff", ink: "#3a0a14", inkEdge: "#1c0308", onInk: "#ffd98a", strand: "#f8b82c", skyTop: "#fdd873", skyBottom: "#f29a26", glow: "#fff7dc", star: "#fff7dc", ring: "rgba(58,10,20,0.08)", shade: "rgba(58,10,20,0.16)" },
+  dark: { cardEdge: "#140307", primaryEdge: "#b0780d", teal: "#4cc0a6", tealEdge: "#23806c", onTeal: "#0c2a24", ink: "#ffe9b8", inkEdge: "#c9a765", onInk: "#3a0a14", strand: "#24090f", skyTop: "#1b1442", skyBottom: "#3a1016", glow: "#f8b82c", star: "#ffe9b8", ring: "rgba(255,255,255,0.10)", shade: "" },
 } as const;
 export function useTones() {
   return tones[useAppColorScheme()];
+}
+
+/** Depth for a resting surface: a faint ring with a soft shadow by day, a ring of light alone at night. */
+export function useDepth(): ViewStyle {
+  const t = useTones();
+  return { borderWidth: hairline, borderColor: t.ring, ...(t.shade ? { boxShadow: `0 1px 2px ${t.shade}, 0 8px 20px ${t.shade}` } : null) };
 }
 
 export const fonts = { display: "YatraOne_400Regular", body: "Mukta_400Regular", semi: "Mukta_600SemiBold", bold: "Mukta_700Bold" } as const;

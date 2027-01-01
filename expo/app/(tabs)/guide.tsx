@@ -4,12 +4,13 @@ import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
 
 import { Kundli } from "@/components/Kundli";
 import { Picture } from "@/components/Picture";
+import { Ground } from "@/components/Sky";
 import { T } from "@/components/T";
 import { SegmentedControl } from "@/components/native";
 import { graha, grahas, houses, nakshatras, nakshatraStart, rashis } from "@/lib/content/entities";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { useTabPadding } from "@/lib/screen";
-import { space, useThemeColors } from "@/lib/theme";
+import { radius, space, useDepth, useThemeColors } from "@/lib/theme";
 
 type Section = "graha" | "rashi" | "bhava" | "star";
 type Item = { id: string; name: string; note: string; lead?: number };
@@ -30,6 +31,7 @@ const intro: Record<Section, string> = {
 export default function GuideScreen() {
   const c = useThemeColors();
   const padding = useTabPadding();
+  const depth = useDepth();
   const [section, setSection] = useState<Section>("graha");
   const [house, setHouse] = useState(1);
   const width = Math.min(useWindowDimensions().width, READABLE_WIDTH) - space.margin * 2;
@@ -37,9 +39,10 @@ export default function GuideScreen() {
   const cell = (width - space.item * 2) / 3;
   const h = houses[house - 1];
   return (
+    <Ground>
     <FlatList
       key={grid ? "grid" : "list"}
-      className="flex-1 bg-background"
+      style={{ flex: 1 }}
       data={items[section]}
       numColumns={grid ? 3 : 1}
       keyExtractor={(i) => i.id}
@@ -76,12 +79,12 @@ export default function GuideScreen() {
       }
       renderItem={({ item }) =>
         grid ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.note}`} onPress={() => router.push(`/about/${section as "graha" | "rashi"}/${item.id}`)} style={{ width: cell, alignItems: "center", marginBottom: space.margin }} className="active:opacity-70">
-            <Picture art={item.id} size={Math.min(cell - 4, 120)} />
-            <T kind="strong" style={{ marginTop: 6 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.note}`} onPress={() => router.push(`/about/${section as "graha" | "rashi"}/${item.id}`)} style={{ width: cell, alignItems: "center", marginBottom: space.item, paddingVertical: space.item, paddingHorizontal: space.inline, backgroundColor: c.card, borderRadius: radius.card, ...depth }} className="active:opacity-70">
+            <Picture art={item.id} size={Math.min(cell - 20, 120)} />
+            <T kind="strong" style={{ marginTop: 6, textAlign: "center" }}>
               {item.name}
             </T>
-            <T kind="note" quiet>
+            <T kind="note" quiet style={{ textAlign: "center" }}>
               {item.note}
             </T>
           </Pressable>
@@ -100,5 +103,6 @@ export default function GuideScreen() {
         )
       }
     />
+    </Ground>
   );
 }

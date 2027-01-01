@@ -7,6 +7,7 @@ import Svg, { Path } from "react-native-svg";
 import { Block, useBlockTone } from "@/components/Block";
 import { Kundli } from "@/components/Kundli";
 import { Picture } from "@/components/Picture";
+import { Ground, Halo } from "@/components/Sky";
 import { T } from "@/components/T";
 import { useNow } from "@/components/native";
 import { DisplayText } from "@/components/ui/DisplayText";
@@ -22,6 +23,7 @@ import { fonts, space, useThemeColors, useTones } from "@/lib/theme";
 const HEAD = 64;
 const ROW = 136;
 const NODE = 92;
+const GLOW = 190;
 
 export default function PathScreen() {
   const c = useThemeColors();
@@ -39,7 +41,8 @@ export default function PathScreen() {
   const fill = houseFill(p);
 
   return (
-    <ScrollView ref={scroll} className="flex-1 bg-background" contentContainerStyle={padding} showsVerticalScrollIndicator={false}>
+    <Ground>
+    <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={padding} showsVerticalScrollIndicator={false}>
       <View style={{ overflow: "hidden", paddingLeft: space.margin }}>
         <Pressable accessibilityRole="button" accessibilityLabel={`${lord.name}'s day. About ${lord.name}`} onPress={() => router.push(`/about/graha/${lord.id}`)} className="flex-row items-center active:opacity-80">
           <View style={{ flex: 1, paddingRight: space.item }}>
@@ -77,7 +80,8 @@ export default function PathScreen() {
                   if (settled.current || !next || !ch.lessons.includes(next)) return;
                   settled.current = true;
                   const y = e.nativeEvent.layout.y;
-                  if (ch.n > 1) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y + 170, animated: false }));
+                  const at = ch.lessons.indexOf(next);
+                  if (ch.n > 1 || at > 1) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y + 170 + ROW * (at - 1), animated: false }));
                 }}
               >
                 <ChapterPath chapter={ch} width={width} fill={fill[ch.n - 1]} />
@@ -90,23 +94,24 @@ export default function PathScreen() {
         <T style={{ flex: 1 }}>{next ? "The path ends here, with a full chart and your first reading." : "Every house is lit. Keep the lamp burning in Revise."}</T>
       </View>
     </ScrollView>
+    </Ground>
   );
 }
 
 function ChapterPath({ chapter, width, fill }: { chapter: Chapter; width: number; fill: number }) {
   const c = useThemeColors();
   const p = useProgress();
+  const list = chapter.lessons;
   const x0 = space.margin + 24;
-  const xa = space.margin + NODE / 2;
-  const xb = width - space.margin - NODE / 2;
-  const ya = HEAD + ROW / 2;
-  const yb = ya + ROW;
-  const end = HEAD + ROW * 2 + space.item;
-  const [a, b] = chapter.lessons;
+  const x = (i: number) => (i % 2 === 0 ? space.margin + NODE / 2 : width - space.margin - NODE / 2);
+  const y = (i: number) => HEAD + ROW / 2 + ROW * i;
+  const last = list.length - 1;
+  const end = HEAD + ROW * list.length + space.item;
+  const count = list.filter((l) => p.done[l.id]).length;
   const pieces = [
-    { d: `M${x0} ${HEAD - 12}Q${x0} ${ya - 40} ${xa} ${ya}`, on: isOpen(p, a.id) },
-    { d: `M${xa} ${ya}C${xa} ${ya + 90} ${xb} ${yb - 90} ${xb} ${yb}`, on: isOpen(p, b.id) },
-    { d: `M${xb} ${yb}C${xb} ${yb + 90} ${x0} ${end - 50} ${x0} ${end}`, on: !!p.done[b.id] },
+    { d: `M${x0} ${HEAD - 12}Q${x0} ${y(0) - 40} ${x(0)} ${y(0)}`, on: isOpen(p, list[0].id) },
+    ...list.slice(1).map((l, k) => ({ d: `M${x(k)} ${y(k)}C${x(k)} ${y(k) + 90} ${x(k + 1)} ${y(k + 1) - 90} ${x(k + 1)} ${y(k + 1)}`, on: isOpen(p, l.id) })),
+    { d: `M${x(last)} ${y(last)}C${x(last)} ${y(last) + 90} ${x0} ${end - 50} ${x0} ${end}`, on: !!p.done[list[last].id] },
   ];
   return (
     <View style={{ height: end }}>
@@ -116,13 +121,19 @@ function ChapterPath({ chapter, width, fill }: { chapter: Chapter; width: number
         ))}
       </Svg>
       <View style={{ height: HEAD, flexDirection: "row", alignItems: "center", gap: space.item, paddingHorizontal: space.margin }}>
-        <Kundli size={48} mark={fill === 1 ? chapter.n : undefined} fill={Array.from({ length: 12 }, (_, i) => (i === chapter.n - 1 ? 0.5 : 0))} label={`House ${chapter.n}`} />
-        <T kind="title" accessibilityRole="header" style={{ flex: 1 }}>
-          {chapter.title}
-        </T>
+        <Kundli size={48} mark={fill === 1 ? chapter.n : undefined} fill={Array.from({ length: 12 }, (_, i) => (i === chapter.n - 1 ? fill : 0))} label={`House ${chapter.n}`} />
+        <View style={{ flex: 1 }}>
+          <T kind="title" accessibilityRole="header">
+            {chapter.title}
+          </T>
+          <T kind="note" quiet>
+            {fill === 1 ? `House ${chapter.n} is lit` : `${count} of ${list.length} lessons`}
+          </T>
+        </View>
       </View>
-      <Node lesson={a} side="left" />
-      <Node lesson={b} side="right" />
+      {list.map((l, i) => (
+        <Node key={l.id} lesson={l} side={i % 2 === 0 ? "left" : "right"} />
+      ))}
     </View>
   );
 }
@@ -139,6 +150,11 @@ function Node({ lesson, side }: { lesson: Lesson; side: "left" | "right" }) {
   const tag = useBlockTone("primary");
   return (
     <View style={{ height: ROW, flexDirection: side === "left" ? "row" : "row-reverse", alignItems: "center", gap: space.inset, paddingHorizontal: space.margin }}>
+      {current ? (
+        <View style={{ position: "absolute", top: (ROW - GLOW) / 2, [side]: space.margin + (NODE - GLOW) / 2, pointerEvents: "none" }}>
+          <Halo size={GLOW} strong />
+        </View>
+      ) : null}
       <Block tone={current ? "primary" : "card"} round={(NODE + 5) / 2} onPress={go} label={`${lesson.title}. ${lesson.about}. ${state}`} style={{ width: NODE, height: NODE, alignItems: "center" }}>
         <View style={{ opacity: open ? 1 : 0.4 }}>
           <Picture art={lesson.art} size={/^h\d/.test(lesson.art) ? 50 : lesson.art === "gaju" ? 66 : 74} />

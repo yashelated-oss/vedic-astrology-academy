@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlockButton } from "@/components/Block";
 import { Kundli } from "@/components/Kundli";
 import { Picture } from "@/components/Picture";
+import { Halo, Sky } from "@/components/Sky";
 import { T } from "@/components/T";
 import { StepView } from "@/components/lesson/StepView";
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
@@ -62,6 +63,7 @@ function LessonPlayer({ id }: { id: string }) {
       <View className="flex-1 bg-background" style={{ padding: space.margin, paddingTop: insets.top + space.pause, gap: space.margin }}>
         <T kind="title">There are no questions here</T>
         <BlockButton title="Back to the path" onPress={() => router.replace("/")} />
+        <Sky />
       </View>
     );
   if (!step) return <Ending id={id} missed={s.missed} />;
@@ -116,6 +118,7 @@ function LessonPlayer({ id }: { id: string }) {
           {teaching || panel ? <BlockButton title={teaching ? "Got it" : "Continue"} tone={panel ? "card" : "primary"} onPress={forward} /> : null}
         </View>
       </View>
+      <Sky />
     </View>
   );
 }
@@ -127,6 +130,7 @@ function Ending({ id, missed }: { id: string; missed: number[] }) {
   const next = nextLesson(p);
   const run = streak(p.days, new Date());
   const lit = chapter && houseFill(p)[chapter.n - 1] === 1;
+  const count = chapter ? chapter.lessons.filter((l) => p.done[l.id]).length : 0;
   const perfect = missed.length === 0;
   const xp = chapter ? lessonXp(missed.length) : LESSON_XP;
   return (
@@ -134,22 +138,27 @@ function Ending({ id, missed }: { id: string; missed: number[] }) {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ ...readable, padding: space.margin, paddingTop: insets.top + space.margin }}>
         <T kind="title">Jyoti</T>
         <View style={{ alignItems: "center", marginVertical: space.margin }}>
-          {chapter ? <Kundli size={260} fill={houseFill(p)} label="Your chart so far" /> : null}
-          <View style={{ marginTop: chapter ? -84 : 0, alignSelf: chapter ? "flex-end" : "center" }}>
+          {chapter ? (
+            <Halo size={330} strong>
+              <Kundli size={260} fill={houseFill(p)} label="Your chart so far" />
+            </Halo>
+          ) : null}
+          <View style={{ marginTop: chapter ? -118 : 0, alignSelf: chapter ? "flex-end" : "center" }}>
             <Picture art="joy" size={chapter ? 168 : 260} />
           </View>
         </View>
         <T kind="hero" accessibilityRole="header">
-          {!chapter ? "Well revised" : lit ? `House ${chapter.n} is lit` : `House ${chapter.n} is half lit`}
+          {!chapter ? "Well revised" : lit ? `House ${chapter.n} is lit` : `House ${chapter.n} glows brighter`}
         </T>
         <T style={{ marginTop: space.stack }}>
-          {`You earned ${xp} XP${chapter && perfect ? `, with ${PERFECT_XP} extra for a perfect lesson` : ""}. ${run === 1 ? "Your streak starts today." : `That makes ${run} days in a row.`}`}
+          {`${chapter && !lit ? `${count} of ${chapter.lessons.length} lessons done in ${chapter.title}. ` : ""}You earned ${xp} XP${chapter && perfect ? `, with ${PERFECT_XP} extra for a perfect lesson` : ""}. ${run === 1 ? "Your streak starts today." : `That makes ${run} days in a row.`}`}
         </T>
       </ScrollView>
       <View style={{ ...readable, paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.inset, gap: space.item }}>
         {chapter && next ? <BlockButton title={`Next: ${next.title}`} onPress={() => router.replace(`/lesson/${next.id}`)} /> : null}
         <BlockButton title="Done" tone={chapter && next ? "card" : "primary"} onPress={leave} />
       </View>
+      <Sky />
       <NotificationPrimer when={!!chapter} symbol="bell.fill" title="A nudge each evening?" body="Jyoti can remind you of your next lesson at 7 pm, and stays quiet on days you've already learned. You can change the time in You." onAnswer={(on) => update((s) => ({ ...s, reminder: { ...s.reminder, on } }))} />
     </View>
   );

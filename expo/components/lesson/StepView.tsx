@@ -4,12 +4,13 @@ import { useWindowDimensions, View } from "react-native";
 import { Block, type Tone, useBlockTone } from "@/components/Block";
 import { Kundli } from "@/components/Kundli";
 import { Picture } from "@/components/Picture";
+import { Halo } from "@/components/Sky";
 import { T } from "@/components/T";
 import { seeded, shuffle, type Step } from "@/lib/content/course";
 import { grahas, rashis } from "@/lib/content/entities";
 import { impact, tick } from "@/lib/haptics";
 import { READABLE_WIDTH } from "@/lib/layout";
-import { space } from "@/lib/theme";
+import { radius, space, useDepth, useThemeColors } from "@/lib/theme";
 
 type Of<K extends Step["t"]> = Extract<Step, { t: K }>;
 type Props<K extends Step["t"]> = { step: Of<K>; answered: boolean; onAnswer: (right: boolean) => void };
@@ -49,18 +50,28 @@ function Label({ tone, children, centre }: { tone: Tone; children: string; centr
 }
 
 function Teach({ step }: { step: Of<"teach"> }) {
-  return (
-    <View>
-      {step.art ? (
-        <View style={{ alignItems: "center", marginBottom: space.margin }}>
-          <Picture art={step.art} size={/^h\d/.test(step.art) ? 220 : 236} />
-        </View>
-      ) : null}
+  const c = useThemeColors();
+  const depth = useDepth();
+  const words = (
+    <>
       {step.sa ? <T kind="hero">{step.sa}</T> : null}
-      <T kind={step.art || step.sa ? "title" : "hero"} accessibilityRole="header">
+      <T kind={step.art || step.sa || step.story ? "title" : "hero"} color={step.story ? c.primary : undefined} accessibilityRole="header">
         {step.title}
       </T>
       <T style={{ marginTop: space.stack, fontSize: 19, lineHeight: 29 }}>{step.body}</T>
+    </>
+  );
+  return (
+    <View>
+      {step.art ? (
+        <View style={{ alignItems: "center", marginTop: -space.margin, marginBottom: step.story ? -space.item : -space.stack }}>
+          <Halo size={300} strong>
+            <Picture art={step.art} size={/^h\d/.test(step.art) ? 210 : 230} />
+          </Halo>
+        </View>
+      ) : null}
+      {/* A story is told on its own leaf of paper, apart from the plain teaching. */}
+      {step.story ? <View style={{ backgroundColor: c.card, borderRadius: radius.card, padding: space.margin, ...depth }}>{words}</View> : words}
     </View>
   );
 }
@@ -73,8 +84,10 @@ function Choice({ step, answered, onAnswer }: Props<"choice">) {
   return (
     <View>
       {step.art ? (
-        <View style={{ alignItems: "center", marginBottom: space.margin }}>
-          <Picture art={step.art} size={164} />
+        <View style={{ alignItems: "center", marginTop: -space.item, marginBottom: space.stack }}>
+          <Halo size={200}>
+            <Picture art={step.art} size={164} />
+          </Halo>
         </View>
       ) : null}
       <Question>{step.q}</Question>

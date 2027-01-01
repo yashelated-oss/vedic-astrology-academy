@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 
 import { BlockButton } from "@/components/Block";
 import { Kundli } from "@/components/Kundli";
+import { Ground, Halo } from "@/components/Sky";
 import { T } from "@/components/T";
 import { DateField, SegmentedControl, Toggle, useNow } from "@/components/native";
 import { type DayMark, MonthGrid } from "@/components/ui/MonthGrid";
@@ -10,7 +11,7 @@ import { useNotificationPermission } from "@/lib/os/notifications";
 import { empty, houseFill, streak } from "@/lib/progress";
 import { useTabPadding } from "@/lib/screen";
 import { getProgress, update, useProgress } from "@/lib/store";
-import { radius, space, useThemeColors } from "@/lib/theme";
+import { radius, space, useDepth, useThemeColors } from "@/lib/theme";
 
 export default function YouScreen() {
   const c = useThemeColors();
@@ -41,23 +42,27 @@ export default function YouScreen() {
     update((s) => ({ ...empty, goal: s.goal, reminder: s.reminder }));
     toast.show({ message: "Progress cleared", action: { label: "Undo", onPress: () => update(() => before) } });
   };
-  const panel = { backgroundColor: c.card, borderRadius: radius.card, padding: space.inset } as const;
+  const depth = useDepth();
+  const panel = { backgroundColor: c.card, borderRadius: radius.card, padding: space.inset, ...depth } as const;
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ ...padding, paddingHorizontal: space.margin }}>
+    <Ground>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ ...padding, paddingHorizontal: space.margin }}>
       <T kind="hero" accessibilityRole="header">
         Your chart
       </T>
-      <T>{lit === 0 ? "Finish both lessons in a chapter and its house turns red." : lit === 1 ? "1 of 12 houses lit." : `${lit} of 12 houses lit.`}</T>
-      <View style={{ alignItems: "center", marginTop: space.inset }}>
-        <Kundli size={264} fill={houseFill(p)} numbers label={`Your chart, ${lit} of 12 houses lit`} />
+      <T>{lit === 0 ? "Finish every lesson in a chapter and its house lights up." : lit === 1 ? "1 of 12 houses lit." : `${lit} of 12 houses lit.`}</T>
+      <View style={{ alignItems: "center" }}>
+        <Halo size={340} strong>
+          <Kundli size={264} fill={houseFill(p)} numbers label={`Your chart, ${lit} of 12 houses lit`} />
+        </Halo>
       </View>
-      <View style={{ flexDirection: "row", marginTop: space.margin }}>
-        <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: "row", gap: space.item }}>
+        <View style={{ ...panel, flex: 1 }}>
           <T kind="hero">{run}</T>
           <T kind="note">{run === 1 ? "day in a row" : "days in a row"}</T>
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ ...panel, flex: 1 }}>
           <T kind="hero">{total}</T>
           <T kind="note">XP in all</T>
         </View>
@@ -101,5 +106,6 @@ export default function YouScreen() {
         </View>
       ) : null}
     </ScrollView>
+    </Ground>
   );
 }

@@ -60,7 +60,7 @@ export function Kundli({ size, fill, mark, right, numbers, onPick, label }: Prop
                 key={n}
                 d={`M${s.map(([x, y]) => `${x * u} ${y * u}`).join("L")}Z`}
                 fill={solid ?? (part > 0 ? c.primary : c.card)}
-                fillOpacity={solid || part === 0 || part === 1 ? 1 : 0.35}
+                fillOpacity={solid || part === 0 || part === 1 ? 1 : 0.15 + part * 0.55}
                 stroke={c.foreground}
                 strokeWidth={line}
                 strokeLinejoin="round"
